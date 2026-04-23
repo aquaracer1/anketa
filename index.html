@@ -1,0 +1,902 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);font-size:15px;color:var(--color-text-primary);background:#EBF5FB;min-height:100vh}
+.screen{display:none}.screen.on{display:block}
+
+/* SURVEY */
+.s-wrap{max-width:560px;margin:0 auto;padding:24px 16px 40px;background:#fff;min-height:100vh}
+.s-header{margin-bottom:20px}
+.s-title{font-size:20px;font-weight:500;margin-bottom:4px}
+.s-sub{font-size:13px;color:var(--color-text-secondary)}
+.progress-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress-fill{height:100%;background:#1D9E75;border-radius:2px;transition:width .3s}
+.q-block{display:none}.q-block.on{display:block}
+.q-num{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.q-text{font-size:16px;font-weight:500;margin-bottom:16px;line-height:1.4}
+.opts{display:flex;flex-direction:column;gap:8px}
+
+.opt{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 14px;
+  border:0.5px solid var(--color-border-secondary);
+  border-radius:var(--border-radius-md);
+  cursor:pointer;background:transparent;text-align:left;
+  width:100%;color:var(--color-text-primary);font-size:14px;line-height:1.4;
+  transition:background .15s, border-color .15s;
+}
+.opt:hover{background:var(--color-background-secondary)}
+.opt.sel{border-color:#1D9E75;background:rgba(29,158,117,0.08);color:var(--color-text-primary);}
+
+.ic-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:border-color .15s, background .15s;}
+.opt.sel .ic-radio{border-color:#1D9E75;background:#1D9E75;}
+.ic-radio::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s;}
+.opt.sel .ic-radio::after{opacity:1;}
+
+.ic-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:border-color .15s, background .15s;}
+.opt.sel .ic-check{border-color:#1D9E75;background:#1D9E75;}
+.ic-check::after{content:'';width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);opacity:0;transition:opacity .15s;}
+.opt.sel .ic-check::after{opacity:1;}
+
+.scale-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.sq{width:42px;height:42px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--color-text-secondary);background:transparent;transition:background .15s,border-color .15s,color .15s;}
+.sq:hover{background:var(--color-background-secondary)}
+.sq.sel{background:#1D9E75;border-color:#1D9E75;color:#fff;}
+
+.scale-label{font-size:13px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)}
+.rating-group{margin-bottom:16px}
+.sub-opts{display:none;flex-direction:column;gap:6px;margin:10px 0 0 0}
+.sub-opts.vis{display:flex}
+.txt-input{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:14px;font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary);resize:none}
+.select-input{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:9px 12px;font-size:13px;font-family:var(--font-sans,sans-serif);background:var(--color-background-primary);color:var(--color-text-primary);}
+.nav-btns{display:flex;gap:10px;margin-top:24px}
+.btn-back{padding:10px 20px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;font-size:14px;color:var(--color-text-secondary)}
+.btn-next{flex:1;padding:13px;border:none;border-radius:var(--border-radius-md);background:#1D9E75;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-next:disabled{opacity:.4;cursor:not-allowed}
+.thanks{text-align:center;padding:60px 24px}
+.thanks-icon{font-size:64px;margin-bottom:16px}
+.thanks-title{font-size:22px;font-weight:500;margin-bottom:8px}
+.thanks-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:28px}
+.btn-reset{padding:12px 32px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;font-size:15px;color:var(--color-text-secondary)}
+.skip-note{font-size:12px;color:var(--color-text-secondary);margin-top:4px}
+
+/* LOGIN */
+.login-wrap{max-width:360px;margin:80px auto;padding:0 16px}
+.login-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:32px}
+.login-title{font-size:18px;font-weight:500;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:24px}
+.login-label{font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.login-input{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:15px;font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary);margin-bottom:16px}
+.login-input.err{border-color:#E24B4A}
+.login-err{font-size:13px;color:#E24B4A;margin-top:-10px;margin-bottom:12px;display:none}
+.login-btn{width:100%;padding:12px;border:none;border-radius:var(--border-radius-md);background:#1D9E75;color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+
+/* DASH */
+.dash-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.dash-nav-title{font-size:14px;font-weight:500}
+.logout-btn{padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;font-size:12px;color:var(--color-text-secondary)}
+.d-wrap{padding:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.met{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 12px}
+.m-l{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.m-v{font-size:22px;font-weight:500}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.card.full{grid-column:1/-1}
+.card-title{font-size:13px;font-weight:500;margin-bottom:12px}
+.bar-r{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-lbl2{font-size:12px;color:var(--color-text-secondary);width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex-shrink:0}
+.bar-tr{flex:1;height:18px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.bar-f{height:100%;border-radius:3px;transition:width .5s}
+.bar-n{font-size:11px;color:var(--color-text-secondary);width:22px;text-align:right;flex-shrink:0}
+.nps-bar{display:flex;gap:3px;margin-top:8px}
+.nps-sq{flex:1;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:500;padding-bottom:4px}
+.empty{color:var(--color-text-secondary);font-size:13px;text-align:center;padding:24px}
+.text-answers{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.ta-item{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;line-height:1.5;color:var(--color-text-primary)}
+.ta-meta{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+.rank-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);font-size:14px;cursor:grab;user-select:none;transition:background .15s;}
+.rank-item:active{cursor:grabbing;}
+.rank-item.drag-over{border-color:#1D9E75;background:rgba(29,158,117,0.08);}
+.rank-handle{font-size:16px;color:var(--color-text-secondary);flex-shrink:0;}
+</style>
+
+<!-- SURVEY SCREEN -->
+<div id="survey" class="screen on">
+  <div class="s-wrap">
+    <div class="s-header">
+      <div class="s-title">Крокус Сити Океанариум</div>
+      <div class="s-sub">Пожалуйста, ответьте на несколько вопросов — это займёт 2–3 минуты</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+    <!-- Q1: Регион -->
+    <div class="q-block on" id="q1">
+      <div class="q-num">Вопрос 1 из 17</div>
+      <div class="q-text">Где вы проживаете?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickRegion(this,'moscow')"><span class="ic-radio"></span>Москва</button>
+        <button class="opt" onclick="pickRegion(this,'mo')"><span class="ic-radio"></span>Московская область</button>
+        <button class="opt" onclick="pickRegion(this,'other')"><span class="ic-radio"></span>Другой регион</button>
+      </div>
+      <div class="sub-opts" id="sub-moscow">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Выберите округ:</div>
+        <select class="select-input" id="sel-moscow" onchange="ans.q1sub=this.value">
+          <option value="">— выберите округ —</option>
+          <option>Центральный (ЦАО)</option>
+          <option>Северный (САО)</option>
+          <option>Северо-восточный (СВАО)</option>
+          <option>Восточный (ВАО)</option>
+          <option>Юго-восточный (ЮВАО)</option>
+          <option>Южный (ЮАО)</option>
+          <option>Юго-западный (ЮЗАО)</option>
+          <option>Западный (ЗАО)</option>
+          <option>Северо-западный (СЗАО)</option>
+          <option>Зеленоградский (ЗелАО)</option>
+          <option>Троицкий (ТАО)</option>
+          <option>Новомосковский (НАО)</option>
+        </select>
+      </div>
+      <div class="sub-opts" id="sub-mo">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Выберите город / округ:</div>
+        <select class="select-input" id="sel-mo" onchange="ans.q1sub=this.value">
+          <option value="">— выберите —</option>
+          <option>Балашиха</option><option>Богородский г.о.</option><option>Волоколамский г.о.</option>
+          <option>Воскресенск</option><option>Дзержинский</option><option>Дмитровский г.о.</option>
+          <option>Долгопрудный</option><option>Домодедово</option><option>Дубна</option>
+          <option>Егорьевск</option><option>Зарайск</option><option>Истра</option>
+          <option>Кашира</option><option>Клин</option><option>Коломна</option>
+          <option>Королёв</option><option>Красногорск</option><option>Краснознаменск (ЗАТО)</option>
+          <option>Ленинский г.о.</option><option>Лобня</option><option>Лотошино</option>
+          <option>Люберцы</option><option>Можайский г.о.</option><option>Мытищи</option>
+          <option>Наро-Фоминский г.о.</option><option>Одинцовский г.о.</option>
+          <option>Орехово-Зуевский г.о.</option><option>Павловский Посад</option>
+          <option>Подольск</option><option>Пушкинский г.о.</option><option>Раменский г.о.</option>
+          <option>Реутов</option><option>Рузский г.о.</option>
+          <option>Сергиево-Посадский г.о.</option><option>Серебряные Пруды</option>
+          <option>Серпухов</option><option>Солнечногорск</option><option>Ступино</option>
+          <option>Талдомский г.о.</option><option>Химки</option><option>Чехов</option>
+          <option>Шатура</option><option>Шаховская</option><option>Щёлково</option>
+          <option>Электросталь</option><option>Фрязино</option>
+          <option>Власиха (ЗАТО)</option><option>Восход (ЗАТО)</option><option>Молодежный (ЗАТО)</option>
+        </select>
+      </div>
+      <div class="sub-opts" id="sub-other">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Выберите регион:</div>
+        <select class="select-input" id="sel-other" onchange="ans.q1sub=this.value">
+          <option value="">— выберите регион —</option>
+          <option>Республика Адыгея</option><option>Республика Алтай</option><option>Алтайский край</option>
+          <option>Амурская область</option><option>Архангельская область</option><option>Астраханская область</option>
+          <option>Республика Башкортостан</option><option>Республика Бурятия</option>
+          <option>Белгородская область</option><option>Брянская область</option>
+          <option>Владимирская область</option><option>Волгоградская область</option>
+          <option>Вологодская область</option><option>Воронежская область</option>
+          <option>Республика Дагестан</option><option>Донецкая народная республика</option>
+          <option>Забайкальский край</option><option>Запорожская область</option>
+          <option>Республика Ингушетия</option><option>Ивановская область</option>
+          <option>Иркутская область</option><option>Кабардино-Балкарская Республика</option>
+          <option>Республика Калмыкия</option><option>Карачаево-Черкесская Республика</option>
+          <option>Республика Карелия</option><option>Республика Коми</option>
+          <option>Республика Крым</option><option>Камчатский край</option>
+          <option>Краснодарский край</option><option>Красноярский край</option>
+          <option>Калининградская область</option><option>Калужская область</option>
+          <option>Кемеровская область</option><option>Кировская область</option>
+          <option>Костромская область</option><option>Курганская область</option>
+          <option>Курская область</option><option>Ленинградская область</option>
+          <option>Липецкая область</option><option>Луганская народная республика</option>
+          <option>Республика Марий Эл</option><option>Республика Мордовия</option>
+          <option>Магаданская область</option><option>Мурманская область</option>
+          <option>Нижегородская область</option><option>Новгородская область</option>
+          <option>Новосибирская область</option><option>Ненецкий автономный округ</option>
+          <option>Омская область</option><option>Оренбургская область</option>
+          <option>Орловская область</option><option>Пермский край</option>
+          <option>Приморский край</option><option>Пензенская область</option>
+          <option>Псковская область</option><option>Ростовская область</option>
+          <option>Рязанская область</option><option>Республика Саха (Якутия)</option>
+          <option>Республика Северная Осетия — Алания</option><option>Ставропольский край</option>
+          <option>Самарская область</option><option>Саратовская область</option>
+          <option>Сахалинская область</option><option>Свердловская область</option>
+          <option>Смоленская область</option><option>Санкт-Петербург</option>
+          <option>Севастополь</option><option>Республика Татарстан</option>
+          <option>Республика Тыва</option><option>Тамбовская область</option>
+          <option>Тверская область</option><option>Томская область</option>
+          <option>Тульская область</option><option>Тюменская область</option>
+          <option>Удмуртская Республика</option><option>Ульяновская область</option>
+          <option>Республика Хакасия</option><option>Хабаровский край</option>
+          <option>Херсонская область</option><option>Ханты-Мансийский АО — Югра</option>
+          <option>Чеченская Республика</option><option>Чувашская Республика</option>
+          <option>Челябинская область</option><option>Чукотский автономный округ</option>
+          <option>Ярославская область</option><option>Ямало-Ненецкий автономный округ</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Q2: С кем пришли -->
+    <div class="q-block" id="q1">
+      <div class="q-num">Вопрос 2 из 17</div>
+      <div class="q-text">С кем вы пришли?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q2',0)"><span class="ic-radio"></span>Один</button>
+        <button class="opt" onclick="pickOne(this,'q2',1)"><span class="ic-radio"></span>Пара</button>
+        <button class="opt" onclick="pickOne(this,'q2',2)"><span class="ic-radio"></span>Семья с детьми</button>
+        <button class="opt" onclick="pickOne(this,'q2',3)"><span class="ic-radio"></span>Друзья</button>
+        <button class="opt" onclick="pickOne(this,'q2',4)"><span class="ic-radio"></span>Группа</button>
+      </div>
+    </div>
+
+    <!-- Q3: Причина визита -->
+    <div class="q-block" id="q2">
+      <div class="q-num">Вопрос 3 из 17</div>
+      <div class="q-text">Какова была основная причина вашего визита сегодня?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q3',0)"><span class="ic-radio"></span>Провести время с детьми / семьёй</button>
+        <button class="opt" onclick="pickOne(this,'q3',1)"><span class="ic-radio"></span>Узнать новое</button>
+        <button class="opt" onclick="pickOne(this,'q3',2)"><span class="ic-radio"></span>Отдых / смена обстановки</button>
+        <button class="opt" onclick="pickOne(this,'q3',3)"><span class="ic-radio"></span>Отметить праздник</button>
+        <button class="opt" onclick="pickOne(this,'q3',4)"><span class="ic-radio"></span>Участие в олимпиаде</button>
+        <button class="opt" onclick="pickOne(this,'q3',5)"><span class="ic-radio"></span>Производство контента</button>
+        <button class="opt" onclick="pickOne(this,'q3',6)"><span class="ic-radio"></span>Другое</button>
+      </div>
+      <div id="q3-other" style="display:none;margin-top:8px"><input class="txt-input" placeholder="Ваш вариант..." oninput="ans.q3other=this.value" style="height:40px"></div>
+    </div>
+
+    <!-- Q4: Когда впервые подумали -->
+    <div class="q-block" id="q3">
+      <div class="q-num">Вопрос 4 из 17</div>
+      <div class="q-text">Когда вы впервые подумали о посещении?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q4',0)"><span class="ic-radio"></span>В тот же день</button>
+        <button class="opt" onclick="pickOne(this,'q4',1)"><span class="ic-radio"></span>За 1–2 дня</button>
+        <button class="opt" onclick="pickOne(this,'q4',2)"><span class="ic-radio"></span>За неделю</button>
+        <button class="opt" onclick="pickOne(this,'q4',3)"><span class="ic-radio"></span>Более чем за неделю</button>
+      </div>
+    </div>
+
+    <!-- Q5: Рассматривали другие варианты + какие -->
+    <div class="q-block" id="q4">
+      <div class="q-num">Вопрос 5 из 17</div>
+      <div class="q-text">Рассматривали ли вы другие варианты досуга?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickAlt(this,true)"><span class="ic-radio"></span>Да</button>
+        <button class="opt" onclick="pickAlt(this,false)"><span class="ic-radio"></span>Нет</button>
+      </div>
+      <div id="alt-sub" style="display:none;margin-top:14px">
+        <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">Какие варианты? <span style="font-size:12px">(можно несколько)</span></div>
+        <div class="opts">
+          <button class="opt" onclick="pickMulti(this,'qalt',0)"><span class="ic-check"></span>ТРЦ</button>
+          <button class="opt" onclick="pickMulti(this,'qalt',1)"><span class="ic-check"></span>Парк</button>
+          <button class="opt" onclick="pickMulti(this,'qalt',2)"><span class="ic-check"></span>Музей</button>
+          <button class="opt" onclick="pickMulti(this,'qalt',3)"><span class="ic-check"></span>Зоопарк</button>
+          <button class="opt" onclick="pickMulti(this,'qalt',4)"><span class="ic-check"></span>Кино</button>
+          <button class="opt" onclick="pickMulti(this,'qalt',5)"><span class="ic-check"></span>Другое</button>
+        </div>
+        <div id="q6-other" style="display:none;margin-top:8px"><input class="txt-input" placeholder="Ваш вариант..." oninput="ans.qaltother=this.value" style="height:40px"></div>
+      </div>
+    </div>
+
+    <!-- Q7: Почему выбрали океанариум -->
+    <div class="q-block" id="q5">
+      <div class="q-num">Вопрос 7 из 17</div>
+      <div class="q-text">Почему выбрали именно океанариум? <span style="font-size:12px;font-weight:400;color:var(--color-text-secondary)">(можно несколько)</span></div>
+      <div class="opts">
+        <button class="opt" onclick="pickMulti(this,'q7m',0)"><span class="ic-check"></span>Интересно детям</button>
+        <button class="opt" onclick="pickMulti(this,'q7m',1)"><span class="ic-check"></span>Удобное расположение</button>
+        <button class="opt" onclick="pickMulti(this,'q7m',2)"><span class="ic-check"></span>Рекомендации</button>
+        <button class="opt" onclick="pickMulti(this,'q7m',3)"><span class="ic-check"></span>Фото / визуал</button>
+        <button class="opt" onclick="pickMulti(this,'q7m',4)"><span class="ic-check"></span>Реклама</button>
+        <button class="opt" onclick="pickMulti(this,'q7m',5)"><span class="ic-check"></span>Цена</button>
+        <button class="opt" onclick="pickMulti(this,'q7m',6)"><span class="ic-check"></span>Другое</button>
+      </div>
+      <div id="q7-other" style="display:none;margin-top:8px"><input class="txt-input" placeholder="Ваш вариант..." oninput="ans.q7other=this.value" style="height:40px"></div>
+    </div>
+
+    <!-- Q8: Когда решили купить -->
+    <div class="q-block" id="q6">
+      <div class="q-num">Вопрос 8 из 17</div>
+      <div class="q-text">Когда вы окончательно решили купить билет?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q8',0)"><span class="ic-radio"></span>Сразу, как узнал об океанариуме</button>
+        <button class="opt" onclick="pickOne(this,'q8',1)"><span class="ic-radio"></span>После просмотра сайта</button>
+        <button class="opt" onclick="pickOne(this,'q8',2)"><span class="ic-radio"></span>После прочтения отзывов</button>
+        <button class="opt" onclick="pickOne(this,'q8',3)"><span class="ic-radio"></span>После обсуждения с кем-то</button>
+        <button class="opt" onclick="pickOne(this,'q8',4)"><span class="ic-radio"></span>Уже на месте</button>
+      </div>
+    </div>
+
+    <!-- Q9: Что повлияло на решение -->
+    <div class="q-block" id="q7">
+      <div class="q-num">Вопрос 9 из 17</div>
+      <div class="q-text">Что больше всего повлияло на решение? <span style="font-size:12px;font-weight:400;color:var(--color-text-secondary)">(один вариант)</span></div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q9',0)"><span class="ic-radio"></span>Цена</button>
+        <button class="opt" onclick="pickOne(this,'q9',1)"><span class="ic-radio"></span>Отзывы</button>
+        <button class="opt" onclick="pickOne(this,'q9',2)"><span class="ic-radio"></span>Фото / визуал</button>
+        <button class="opt" onclick="pickOne(this,'q9',3)"><span class="ic-radio"></span>Удобство</button>
+        <button class="opt" onclick="pickOne(this,'q9',4)"><span class="ic-radio"></span>Дети / семья</button>
+        <button class="opt" onclick="pickOne(this,'q9',5)"><span class="ic-radio"></span>Реклама</button>
+        <button class="opt" onclick="pickOne(this,'q9',6)"><span class="ic-radio"></span>Спонтанность</button>
+      </div>
+    </div>
+
+    <!-- Q10: Сколько времени от идеи до покупки -->
+    <div class="q-block" id="q8">
+      <div class="q-num">Вопрос 10 из 17</div>
+      <div class="q-text">Сколько времени прошло от идеи до покупки?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q10',0)"><span class="ic-radio"></span>Менее 1 часа</button>
+        <button class="opt" onclick="pickOne(this,'q10',1)"><span class="ic-radio"></span>Несколько часов</button>
+        <button class="opt" onclick="pickOne(this,'q10',2)"><span class="ic-radio"></span>1 день</button>
+        <button class="opt" onclick="pickOne(this,'q10',3)"><span class="ic-radio"></span>Несколько дней</button>
+        <button class="opt" onclick="pickOne(this,'q10',4)"><span class="ic-radio"></span>Неделя и больше</button>
+      </div>
+    </div>
+
+    <!-- Q11: Где купили билет -->
+    <div class="q-block" id="q9">
+      <div class="q-num">Вопрос 11 из 17</div>
+      <div class="q-text">Где вы купили билет?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q11',0)"><span class="ic-radio"></span>Сайт океанариума</button>
+        <button class="opt" onclick="pickOne(this,'q11',1)"><span class="ic-radio"></span>Кассир (агрегатор)</button>
+        <button class="opt" onclick="pickOne(this,'q11',2)"><span class="ic-radio"></span>На месте</button>
+      </div>
+    </div>
+
+    <!-- Q10: Были ли сомнения + какие -->
+    <div class="q-block" id="q10">
+      <div class="q-num">Вопрос 10 из 17</div>
+      <div class="q-text">Были ли сомнения перед покупкой билета?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickDoubt(this,true)"><span class="ic-radio"></span>Да</button>
+        <button class="opt" onclick="pickDoubt(this,false)"><span class="ic-radio"></span>Нет</button>
+      </div>
+      <div id="doubt-sub" style="display:none;margin-top:14px">
+        <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">Какие именно? <span style="font-size:12px">(можно несколько)</span></div>
+        <div class="opts">
+          <button class="opt" onclick="pickMulti(this,'qd',0)"><span class="ic-check"></span>Цена</button>
+          <button class="opt" onclick="pickMulti(this,'qd',1)"><span class="ic-check"></span>Интересно ли будет</button>
+          <button class="opt" onclick="pickMulti(this,'qd',2)"><span class="ic-check"></span>Очереди</button>
+          <button class="opt" onclick="pickMulti(this,'qd',3)"><span class="ic-check"></span>Отзывы</button>
+          <button class="opt" onclick="pickMulti(this,'qd',4)"><span class="ic-check"></span>Другое</button>
+        </div>
+        <div id="doubt-other" style="display:none;margin-top:8px"><input class="txt-input" placeholder="Ваш вариант..." oninput="ans.qdother=this.value" style="height:40px"></div>
+      </div>
+    </div>
+
+    <!-- Q14: Оценки 1-10 -->
+    <div class="q-block" id="q11">
+      <div class="q-num">Вопрос 14 из 17</div>
+      <div class="q-text">Оцените по шкале от 1 до 10:</div>
+      <div class="rating-group"><div class="scale-label">Экспозиция (разнообразие, интерес)</div><div class="scale-row" id="r0"></div></div>
+      <div class="rating-group"><div class="scale-label">Навигация</div><div class="scale-row" id="r1"></div></div>
+      <div class="rating-group"><div class="scale-label">Работа персонала</div><div class="scale-row" id="r2"></div></div>
+      <div class="rating-group"><div class="scale-label">Чистота и комфорт</div><div class="scale-row" id="r3"></div></div>
+      <div class="rating-group"><div class="scale-label">Соотношение цена / качество</div><div class="scale-row" id="r4"></div></div>
+    </div>
+
+    <!-- Q15: Что понравилось -->
+    <div class="q-block" id="q12">
+      <div class="q-num">Вопрос 15 из 17</div>
+      <div class="q-text">Что вам понравилось больше всего?</div>
+      <textarea class="txt-input" rows="4" placeholder="Ваш ответ..." oninput="ans.q15txt=this.value"></textarea>
+    </div>
+
+    <!-- Q16: Что не понравилось -->
+    <div class="q-block" id="q13">
+      <div class="q-num">Вопрос 16 из 17</div>
+      <div class="q-text">Что не понравилось или вызвало неудобства?</div>
+      <textarea class="txt-input" rows="4" placeholder="Ваш ответ..." oninput="ans.q16txt=this.value"></textarea>
+    </div>
+
+    <!-- Q17: Ожидания оправдались -->
+    <div class="q-block" id="q14">
+      <div class="q-num">Вопрос 17 из 17</div>
+      <div class="q-text">Оправдались ли ваши ожидания?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q17',0)"><span class="ic-radio"></span>Да, полностью</button>
+        <button class="opt" onclick="pickOne(this,'q17',1)"><span class="ic-radio"></span>Частично</button>
+        <button class="opt" onclick="pickOne(this,'q17',2)"><span class="ic-radio"></span>Нет</button>
+      </div>
+    </div>
+
+    <!-- Q18: Вернётесь -->
+    <div class="q-block" id="q15">
+      <div class="q-num">Вопрос 18 из 17</div>
+      <div class="q-text">Вернётесь ли вы снова в течение года?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q18',0)"><span class="ic-radio"></span>Да</button>
+        <button class="opt" onclick="pickOne(this,'q18',1)"><span class="ic-radio"></span>Нет</button>
+        <button class="opt" onclick="pickOne(this,'q18',2)"><span class="ic-radio"></span>Не уверен</button>
+      </div>
+    </div>
+
+    <!-- Q19: NPS -->
+    <div class="q-block" id="q16">
+      <div class="q-num">Вопрос 19 из 17</div>
+      <div class="q-text">Порекомендуете ли вы океанариум?</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:8px"><span>0 — точно нет</span><span>10 — точно да</span></div>
+      <div class="scale-row" id="nps-row"></div>
+    </div>
+
+    <!-- Q20: Возраст -->
+    <div class="q-block" id="q17">
+      <div class="q-num">Вопрос 20 из 17</div>
+      <div class="q-text">Ваш возраст?</div>
+      <div class="opts">
+        <button class="opt" onclick="pickOne(this,'q20',0)"><span class="ic-radio"></span>До 18 лет</button>
+        <button class="opt" onclick="pickOne(this,'q20',1)"><span class="ic-radio"></span>18–24</button>
+        <button class="opt" onclick="pickOne(this,'q20',2)"><span class="ic-radio"></span>25–34</button>
+        <button class="opt" onclick="pickOne(this,'q20',3)"><span class="ic-radio"></span>35–44</button>
+        <button class="opt" onclick="pickOne(this,'q20',4)"><span class="ic-radio"></span>45–54</button>
+        <button class="opt" onclick="pickOne(this,'q20',5)"><span class="ic-radio"></span>55+</button>
+      </div>
+    </div>
+
+    <div class="thanks" id="thanks" style="display:none">
+      <div class="thanks-icon">🐠</div>
+      <div class="thanks-title">Спасибо за ваш отзыв!</div>
+      <div class="thanks-sub">Ваши ответы помогут нам стать лучше</div>
+      <button class="btn-reset" onclick="resetSurvey()">Следующий посетитель</button>
+    </div>
+
+    <div class="nav-btns" id="nav-btns">
+      <button class="btn-back" id="btn-back" onclick="goBack()" style="display:none">← Назад</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()">Далее →</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login" class="screen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-title">Панель администратора</div>
+      <div class="login-sub">Введите пароль для доступа к результатам опросов</div>
+      <div class="login-label">Пароль</div>
+      <input type="password" class="login-input" id="pwd-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')tryLogin()">
+      <div class="login-err" id="login-err">Неверный пароль</div>
+      <button class="login-btn" onclick="tryLogin()">Войти</button>
+      <div style="margin-top:16px;font-size:12px;color:var(--color-text-secondary);text-align:center">
+        <a href="#" onclick="showSurveyMode()" style="color:var(--color-text-secondary)">← Вернуться к опросу</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASH SCREEN -->
+<div id="dash" class="screen">
+  <div class="dash-nav">
+    <div class="dash-nav-title">Дашборд — Крокус Сити Океанариум</div>
+    <button class="logout-btn" onclick="logout()">Выйти</button>
+  </div>
+  <div class="d-wrap">
+    <div class="metrics">
+      <div class="met"><div class="m-l">Всего отзывов</div><div class="m-v" id="d-total">0</div></div>
+      <div class="met"><div class="m-l">Средний NPS</div><div class="m-v" id="d-nps">—</div></div>
+      <div class="met"><div class="m-l">Ожидания оправданы</div><div class="m-v" id="d-expect">—</div></div>
+      <div class="met"><div class="m-l">Вернутся снова</div><div class="m-v" id="d-return">—</div></div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="card-title">С кем пришли</div><div id="d-who"></div></div>
+      <div class="card"><div class="card-title">Причина визита</div><div id="d-reason"></div></div>
+      <div class="card"><div class="card-title">Альтернативы рассматривали</div><div id="d-alt"></div></div>
+      <div class="card"><div class="card-title">Где купили билет</div><div id="d-ticket"></div></div>
+      <div class="card"><div class="card-title">Почему выбрали океанариум</div><div id="d-why"></div></div>
+      <div class="card"><div class="card-title">Что повлияло на решение</div><div id="d-decision"></div></div>
+      <div class="card"><div class="card-title">Когда решили купить</div><div id="d-when-buy"></div></div>
+      <div class="card"><div class="card-title">Время от идеи до покупки</div><div id="d-time-buy"></div></div>
+      <div class="card full"><div class="card-title">Средние оценки по критериям (1–10)</div><div id="d-ratings"></div></div>
+      <div class="card full"><div class="card-title">NPS — рекомендации (0–10)</div><div id="d-nps-bar"></div></div>
+      <div class="card full"><div class="card-title">💬 Что понравилось (открытые ответы)</div><div class="text-answers" id="d-likes"></div></div>
+      <div class="card full"><div class="card-title">⚠️ Что не понравилось / неудобства (открытые ответы)</div><div class="text-answers" id="d-dislikes"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-top:12px">Данные обновляются после каждой анкеты.</div>
+  </div>
+</div>
+
+<!-- ADMIN LINK -->
+<div id="admin-link" style="text-align:center;padding:16px 0 8px;border-top:0.5px solid var(--color-border-tertiary);margin-top:8px">
+  <button onclick="showLogin()" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--color-text-secondary);opacity:0.5">Администратор</button>
+</div>
+
+<script>
+const ADMIN_PASS = 'ocean2024';
+const TOTAL_Q = 17;
+
+function updateProgress() {
+  document.getElementById('prog').style.width = ((cur - 1) / TOTAL_Q * 100) + '%';
+  document.getElementById('btn-back').style.display = cur > 1 ? 'block' : 'none';
+  document.getElementById('btn-next').textContent = cur === TOTAL_Q ? 'Завершить ✓' : 'Далее →';
+}
+
+function showQ(n) {
+  document.querySelectorAll('.q-block').forEach(q => q.classList.remove('on'));
+  const el = document.getElementById('q' + n);
+  if (el) el.classList.add('on');
+  updateProgress();
+}
+
+function goNext() {
+  if (cur === TOTAL_Q) { submitSurvey(); return; }
+  cur++;
+  showQ(cur);
+}
+
+function goBack() {
+  if (cur <= 1) return;
+  cur--;
+  showQ(cur);
+}
+let cur = 1;
+let ans = {};
+const multiSets = {q7m: new Set(), qalt: new Set(), qd: new Set()};
+const reviews = [];
+
+// ── навигация по экранам ──────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.getElementById('admin-link').style.display = id === 'survey' ? 'block' : 'none';
+}
+function showLogin() { showScreen('login'); document.getElementById('pwd-input').value=''; document.getElementById('login-err').style.display='none'; document.getElementById('pwd-input').classList.remove('err'); }
+function showSurveyMode() { showScreen('survey'); }
+function logout() { showScreen('login'); }
+
+function tryLogin() {
+  const v = document.getElementById('pwd-input').value;
+  if (v === ADMIN_PASS) { showScreen('dash'); renderDash(); }
+  else { document.getElementById('login-err').style.display='block'; document.getElementById('pwd-input').classList.add('err'); }
+}
+
+
+function pickOne(btn, key, idx) {
+  btn.closest('.opts').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  btn.classList.add('sel');
+  ans[key] = idx;
+  if (key === 'q3') document.getElementById('q3-other').style.display = idx === 6 ? 'block' : 'none';
+}
+
+function pickMulti(btn, key, idx) {
+  if (multiSets[key].has(idx)) { multiSets[key].delete(idx); btn.classList.remove('sel'); }
+  else { multiSets[key].add(idx); btn.classList.add('sel'); }
+  ans[key] = multiSets[key];
+  if (key === 'q7m') document.getElementById('q7-other').style.display = multiSets.q7m.has(6) ? 'block' : 'none';
+  if (key === 'qalt') document.getElementById('q6-other').style.display = multiSets.qalt.has(5) ? 'block' : 'none';
+  if (key === 'qd') document.getElementById('doubt-other').style.display = multiSets.qd.has(4) ? 'block' : 'none';
+}
+
+function pickRegion(btn, type) {
+  btn.closest('.opts').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  btn.classList.add('sel');
+  ans.q1 = type;
+  ['sub-moscow','sub-mo','sub-other'].forEach(id => document.getElementById(id).classList.remove('vis'));
+  document.getElementById({moscow:'sub-moscow',mo:'sub-mo',other:'sub-other'}[type]).classList.add('vis');
+}
+
+function pickAlt(btn, val) {
+  btn.closest('.opts').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  btn.classList.add('sel');
+  ans.q5alt = val;
+  document.getElementById('alt-sub').style.display = val ? 'block' : 'none';
+  if (!val) { multiSets.qalt = new Set(); document.getElementById('q6-other').style.display = 'none'; }
+}
+
+function pickDoubt(btn, val) {
+  btn.closest('.opts').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  btn.classList.add('sel');
+  ans.doubt = val;
+  document.getElementById('doubt-sub').style.display = val ? 'block' : 'none';
+  if (!val) { multiSets.qd = new Set(); document.getElementById('doubt-other').style.display = 'none'; }
+}
+
+// ── ранжирование Q3 ──────────────────────────────────
+function initRanking() {
+  const list = document.getElementById('rank-list');
+  let dragged = null;
+  list.querySelectorAll('.rank-item').forEach(item => {
+    item.addEventListener('dragstart', () => { dragged = item; setTimeout(() => item.style.opacity = '0.4', 0); });
+    item.addEventListener('dragend', () => { item.style.opacity = '1'; saveRanking(); });
+    item.addEventListener('dragover', e => { e.preventDefault(); item.classList.add('drag-over'); });
+    item.addEventListener('dragleave', () => item.classList.remove('drag-over'));
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      item.classList.remove('drag-over');
+      if (dragged && dragged !== item) list.insertBefore(dragged, item);
+      saveRanking();
+    });
+    // Touch support для планшетов
+    let touchStartY = 0;
+    item.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; dragged = item; }, {passive:true});
+    item.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const els = document.elementsFromPoint(touch.clientX, touch.clientY);
+      const target = els.find(el => el.classList.contains('rank-item') && el !== dragged);
+      if (target) { list.insertBefore(dragged, target); saveRanking(); }
+    }, {passive:false});
+  });
+}
+
+function saveRanking() {
+  const items = document.querySelectorAll('#rank-list .rank-item');
+  ans.q3rank = [...items].map(i => parseInt(i.dataset.val));
+  const hasOther = ans.q3rank.slice(0,3).includes(6);
+  document.getElementById('q3-other').style.display = hasOther ? 'block' : 'none';
+}
+const ratingKeys = ['r-expo','r-nav','r-staff','r-clean','r-price'];
+[0,1,2,3,4].forEach(i => {
+  const row = document.getElementById('r' + i);
+  for (let v = 1; v <= 10; v++) {
+    const sq = document.createElement('div');
+    sq.className = 'sq'; sq.textContent = v;
+    sq.onclick = function() {
+      row.querySelectorAll('.sq').forEach(s => s.classList.remove('sel'));
+      this.classList.add('sel');
+      ans[ratingKeys[i]] = v;
+    };
+    row.appendChild(sq);
+  }
+});
+
+// NPS 0-10
+const npsRow = document.getElementById('nps-row');
+for (let v = 0; v <= 10; v++) {
+  const sq = document.createElement('div');
+  sq.className = 'sq'; sq.textContent = v;
+  sq.onclick = function() {
+    npsRow.querySelectorAll('.sq').forEach(s => s.classList.remove('sel'));
+    this.classList.add('sel');
+    ans.nps = v;
+  };
+  npsRow.appendChild(sq);
+}
+
+
+
+// ── Supabase ──────────────────────────────────────────
+const SUPA_URL = 'https://rvzkuafkosvjobzckhuh.supabase.co';
+const SUPA_KEY = 'sb_publishable_R8NvZbbBGXmXmKRNFpICRQ_8YwyOJOK';
+const STORAGE_KEY = 'aquarium_reviews';
+
+const reasonLabels = ['Провести время с детьми/семьёй','Узнать новое','Отдых/смена обстановки','Отметить праздник','Участие в олимпиаде','Производство контента','Другое'];
+const whoLabels = ['Один','Пара','Семья с детьми','Друзья','Группа'];
+const whenLabels = ['В тот же день','За 1-2 дня','За неделю','Более недели'];
+const altLabels = ['ТРЦ','Парк','Музей','Зоопарк','Кино','Другое'];
+const whyLabels = ['Интересно детям','Расположение','Рекомендации','Фото/визуал','Реклама','Цена','Другое'];
+const whenBuyLabels = ['Сразу','После сайта','После отзывов','После обсуждения','На месте'];
+const decisionLabels = ['Цена','Отзывы','Фото/визуал','Удобство','Дети/семья','Реклама','Спонтанность'];
+const timeLabels = ['<1 часа','Несколько часов','1 день','Несколько дней','Неделя+'];
+const ticketLabels = ['Сайт','Кассир','На месте'];
+const doubtLabels = ['Цена','Интересно ли будет','Очереди','Отзывы','Другое'];
+const expectLabels = ['Да, полностью','Частично','Нет'];
+const returnLabels = ['Да','Нет','Не уверен'];
+const ageLabels = ['До 18','18-24','25-34','35-44','45-54','55+'];
+
+function recordToRow(r) {
+  return {
+    region: r.q1 === 'moscow' ? 'Москва' : r.q1 === 'mo' ? 'Московская область' : 'Другой регион',
+    region_sub: r.q1sub || '',
+    who: whoLabels[r.q2] || '',
+    reason_rank: reasonLabels[r.q3] || '',
+    reason_other: r.q3other || '',
+    when_thought: whenLabels[r.q4] || '',
+    had_alternatives: r.q5alt === true,
+    alternatives: (r.qalt || []).map(i => altLabels[i]).join(', ') + (r.qaltother ? ', ' + r.qaltother : ''),
+    why_aquarium: (r.q7m || []).map(i => whyLabels[i]).join(', ') + (r.q7other ? ', ' + r.q7other : ''),
+    when_decided: whenBuyLabels[r.q8] || '',
+    what_influenced: decisionLabels[r.q9] || '',
+    time_to_buy: timeLabels[r.q10] || '',
+    ticket_source: ticketLabels[r.q11] || '',
+    had_doubts: r.doubt === true,
+    doubts: (r.qd || []).map(i => doubtLabels[i]).join(', '),
+    doubts_other: r.qdother || '',
+    score_expo: r['r-expo'] || null,
+    score_nav: r['r-nav'] || null,
+    score_staff: r['r-staff'] || null,
+    score_clean: r['r-clean'] || null,
+    score_price: r['r-price'] || null,
+    liked: r.q15txt || '',
+    disliked: r.q16txt || '',
+    expectations: expectLabels[r.q17] || '',
+    will_return: returnLabels[r.q18] || '',
+    nps: r.nps !== undefined ? r.nps : null,
+    age: ageLabels[r.q20] || ''
+  };
+}
+
+// Загружаем сохранённые ответы из памяти планшета при старте
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      parsed.forEach(r => reviews.push(r));
+      syncPending();
+    }
+  } catch(e) { console.error('Ошибка загрузки:', e); }
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+  } catch(e) { console.error('Ошибка сохранения:', e); }
+}
+
+// Отправка в Supabase
+function sendToSupabase(record) {
+  return fetch(SUPA_URL + '/rest/v1/responses', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPA_KEY,
+      'Authorization': 'Bearer ' + SUPA_KEY,
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify(recordToRow(record))
+  }).then(res => {
+    if (!res.ok) throw new Error('Supabase error: ' + res.status);
+  });
+}
+
+// Отправляем все несинхронизированные записи
+function syncPending() {
+  const pending = reviews.filter(r => !r.synced);
+  if (!pending.length) return;
+  pending.forEach(record => {
+    sendToSupabase(record)
+      .then(() => {
+        record.synced = true;
+        saveToStorage();
+        console.log('✅ Сохранено в Supabase');
+      })
+      .catch(e => console.log('Нет интернета — сохранено локально:', e));
+  });
+}
+
+window.addEventListener('online', () => { syncPending(); });
+
+function submitSurvey() {
+  const record = {
+    ...ans,
+    q7m: [...multiSets.q7m],
+    qalt: [...multiSets.qalt],
+    qd: [...multiSets.qd],
+    time: new Date(),
+    synced: false
+  };
+  reviews.push(record);
+  saveToStorage();
+
+  document.getElementById('q17').classList.remove('on');
+  document.getElementById('nav-btns').style.display = 'none';
+  document.getElementById('admin-link').style.display = 'none';
+  document.getElementById('thanks').style.display = 'block';
+
+  sendToSupabase(record)
+    .then(() => { record.synced = true; saveToStorage(); })
+    .catch(() => console.log('Нет интернета — данные сохранены локально'));
+}
+
+function resetSurvey() {
+  cur = 1; ans = {};
+  multiSets.q7m = new Set(); multiSets.qalt = new Set(); multiSets.qd = new Set();
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  document.querySelectorAll('.sq').forEach(s => s.classList.remove('sel'));
+  ['sub-moscow','sub-mo','sub-other'].forEach(id => document.getElementById(id).classList.remove('vis'));
+  ['q3-other','q6-other','q7-other','doubt-other'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('thanks').style.display = 'none';
+  document.getElementById('nav-btns').style.display = 'flex';
+  document.getElementById('admin-link').style.display = 'block';
+  showQ(1);
+}
+
+// ── дашборд ───────────────────────────────────────────
+function mkBars(container, labels, counts, color) {
+  const max = Math.max(1, ...counts);
+  container.innerHTML = labels.map((lbl, i) => `<div class="bar-r">
+    <div class="bar-lbl2">${lbl}</div>
+    <div class="bar-tr"><div class="bar-f" style="width:${Math.round(counts[i]/max*100)}%;background:${color}"></div></div>
+    <div class="bar-n">${counts[i]}</div>
+  </div>`).join('');
+}
+
+function cnt(data, field, val) { return data.filter(r => r[field] === val).length; }
+function cntIncludes(data, field, val) { return data.filter(r => r[field] && r[field].includes(val)).length; }
+function avg(data, field) {
+  const vals = data.filter(r => r[field] !== null && r[field] !== undefined).map(r => Number(r[field]));
+  return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+}
+
+async function renderDash() {
+  const allDashIds = ['d-who','d-reason','d-alt','d-ticket','d-why','d-decision','d-when-buy','d-time-buy','d-ratings','d-nps-bar','d-likes','d-dislikes'];
+  allDashIds.forEach(id => { document.getElementById(id).innerHTML = '<div class="empty">Загрузка...</div>'; });
+  ['d-nps','d-expect','d-return','d-total'].forEach(id => document.getElementById(id).textContent = '...');
+
+  let data = [];
+  try {
+    const res = await fetch(SUPA_URL + '/rest/v1/responses?select=*&order=created_at.desc', {
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+    });
+    data = await res.json();
+  } catch(e) {
+    allDashIds.forEach(id => { document.getElementById(id).innerHTML = '<div class="empty">Ошибка загрузки</div>'; });
+    return;
+  }
+
+  const n = data.length;
+  document.getElementById('d-total').textContent = n;
+
+  if (!n) {
+    allDashIds.forEach(id => { document.getElementById(id).innerHTML = '<div class="empty">Нет данных</div>'; });
+    ['d-nps','d-expect','d-return'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+
+  // Метрики
+  const npsAvg = avg(data, 'nps');
+  document.getElementById('d-nps').textContent = npsAvg !== null ? npsAvg.toFixed(1) : '—';
+  document.getElementById('d-expect').textContent = Math.round(cnt(data,'expectations','Да, полностью')/n*100) + '%';
+  document.getElementById('d-return').textContent = Math.round(cnt(data,'will_return','Да')/n*100) + '%';
+
+  // Графики
+  mkBars(document.getElementById('d-who'), ['Один','Пара','Семья с детьми','Друзья','Группа'],
+    ['Один','Пара','Семья с детьми','Друзья','Группа'].map(v=>cnt(data,'who',v)), '#378ADD');
+
+  mkBars(document.getElementById('d-reason'), ['С детьми','Узнать новое','Отдых','Праздник','Олимпиада','Контент','Другое'],
+    ['Провести время с детьми/семьёй','Узнать новое','Отдых/смена обстановки','Отметить праздник','Участие в олимпиаде','Производство контента','Другое'].map(v=>cntIncludes(data,'reason_rank',v)), '#1D9E75');
+
+  mkBars(document.getElementById('d-alt'), ['ТРЦ','Парк','Музей','Зоопарк','Кино','Другое'],
+    ['ТРЦ','Парк','Музей','Зоопарк','Кино','Другое'].map(v=>cntIncludes(data,'alternatives',v)), '#9B59B6');
+
+  mkBars(document.getElementById('d-ticket'), ['Сайт','Кассир','На месте'],
+    ['Сайт','Кассир','На месте'].map(v=>cnt(data,'ticket_source',v)), '#D4537E');
+
+  mkBars(document.getElementById('d-why'), ['Детям','Расположение','Рекомендации','Фото/визуал','Реклама','Цена','Другое'],
+    ['Интересно детям','Расположение','Рекомендации','Фото/визуал','Реклама','Цена','Другое'].map(v=>cntIncludes(data,'why_aquarium',v)), '#BA7517');
+
+  mkBars(document.getElementById('d-decision'), ['Цена','Отзывы','Фото/визуал','Удобство','Дети/семья','Реклама','Спонтанность'],
+    ['Цена','Отзывы','Фото/визуал','Удобство','Дети/семья','Реклама','Спонтанность'].map(v=>cnt(data,'what_influenced',v)), '#E67E22');
+
+  mkBars(document.getElementById('d-when-buy'), ['Сразу','После сайта','После отзывов','После обсуждения','На месте'],
+    ['Сразу','После сайта','После отзывов','После обсуждения','На месте'].map(v=>cnt(data,'when_decided',v)), '#16A085');
+
+  mkBars(document.getElementById('d-time-buy'), ['<1 часа','Неск. часов','1 день','Неск. дней','Неделя+'],
+    ['<1 часа','Несколько часов','1 день','Несколько дней','Неделя+'].map(v=>cnt(data,'time_to_buy',v)), '#2980B9');
+
+  // Оценки
+  const rFields = ['score_expo','score_nav','score_staff','score_clean','score_price'];
+  const rLabels = ['Экспозиция','Навигация','Персонал','Чистота','Цена/качество'];
+  document.getElementById('d-ratings').innerHTML = rFields.map((f,i) => {
+    const a = avg(data, f);
+    return `<div class="bar-r">
+      <div class="bar-lbl2">${rLabels[i]}</div>
+      <div class="bar-tr"><div class="bar-f" style="width:${a?Math.round(a*10):0}%;background:#534AB7"></div></div>
+      <div class="bar-n">${a?a.toFixed(1):'—'}</div>
+    </div>`;
+  }).join('');
+
+  // NPS график
+  const npsCounts = Array(11).fill(0);
+  data.forEach(r => { if(r.nps !== null && r.nps !== undefined) npsCounts[Number(r.nps)]++; });
+  const maxNps = Math.max(1, ...npsCounts);
+  const npsColors = ['#E24B4A','#E24B4A','#E24B4A','#E24B4A','#E24B4A','#E24B4A','#E24B4A','#EF9F27','#EF9F27','#1D9E75','#1D9E75'];
+  document.getElementById('d-nps-bar').innerHTML =
+    `<div class="nps-bar">${npsCounts.map((c,i)=>`<div class="nps-sq" style="height:${24+Math.round(c/maxNps*48)}px;background:${c>0?npsColors[i]+'33':'var(--color-background-secondary)'};color:${npsColors[i]}">${c||''}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-top:4px"><span>0</span><span>5</span><span>10</span></div>`;
+
+  // Текстовые ответы
+  const likes = data.filter(r => r.liked && r.liked.trim());
+  document.getElementById('d-likes').innerHTML = likes.length
+    ? likes.map((r,i) => `<div class="ta-item">${r.liked.trim()}<div class="ta-meta">Анкета #${i+1} · ${new Date(r.created_at).toLocaleDateString('ru')}</div></div>`).join('')
+    : '<div class="empty">Нет текстовых ответов</div>';
+
+  const dislikes = data.filter(r => r.disliked && r.disliked.trim());
+  document.getElementById('d-dislikes').innerHTML = dislikes.length
+    ? dislikes.map((r,i) => `<div class="ta-item">${r.disliked.trim()}<div class="ta-meta">Анкета #${i+1} · ${new Date(r.created_at).toLocaleDateString('ru')}</div></div>`).join('')
+    : '<div class="empty">Нет текстовых ответов</div>';
+}
+
+loadFromStorage();
+showQ(1);
+</script>
+
